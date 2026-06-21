@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Analytics & 2026 Forecasting Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <!-- Load Plotly from CDN with fallback -->
+    <!-- Load Plotly from CDN with multiple fallbacks -->
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+    // Check if Plotly loaded, try alternative CDN if not
+    if (typeof Plotly === 'undefined') {
+        document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js"><\/script>');
+    }
+    // Another fallback
+    if (typeof Plotly === 'undefined') {
+        document.write('<script src="https://unpkg.com/plotly.js@2.27.0/dist/plotly.min.js"><\/script>');
+    }
+    console.log('Plotly loaded:', typeof Plotly !== 'undefined');
+</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <h1>📊 Sales Analytics & 2026 Forecasting Dashboard</h1>
+            <p>Data-driven insights for strategic decision making</p>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main>
+        <!-- Notice -->
+        <div id="notice" style="background: #fefcbf; border-left: 4px solid #d69e2e; padding: 1rem; margin-bottom: 1.5rem; border-radius: 4px; display: none;">
+            <p style="color: #744210; margin: 0;">
+                ⚠️ <strong>Please access this dashboard via:</strong> 
+                <a href="http://localhost:8000" style="color: #2b6cb0; font-weight: bold;">http://localhost:8000</a>
+            </p>
+        </div>
+
+        <!-- Upload Section -->
+        <section id="upload-section" class="section">
+            <div class="upload-container">
+                <h2>📁 Upload Sales Data</h2>
+                <div class="upload-area" id="uploadArea">
+                    <p>Drop your CSV file here or click to browse</p>
+                    <input type="file" id="fileInput" accept=".csv" style="display: none">
+                    <button id="uploadBtn" class="btn-primary">Select CSV File</button>
+                </div>
+                <div id="uploadStatus" class="status-message"></div>
+            </div>
+        </section>
+
+        <!-- KPI Cards -->
+        <section id="kpi-section" class="section" style="display: none;">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <h3>Total Revenue 2025</h3>
+                    <p class="kpi-value" id="totalRevenue">₹0</p>
+                </div>
+                <div class="kpi-card">
+                    <h3>Predicted Revenue 2026</h3>
+                    <p class="kpi-value" id="predictedRevenue">₹0</p>
+                </div>
+                <div class="kpi-card">
+                    <h3>Revenue Growth</h3>
+                    <p class="kpi-value" id="revenueGrowth">0%</p>
+                </div>
+                <div class="kpi-card">
+                    <h3>Best State</h3>
+                    <p class="kpi-value" id="bestState">-</p>
+                </div>
+                <div class="kpi-card">
+                    <h3>Best Category</h3>
+                    <p class="kpi-value" id="bestCategory">-</p>
+                </div>
+                <div class="kpi-card">
+                    <h3>Forecast Confidence</h3>
+                    <p class="kpi-value" id="forecastConfidence">0%</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section id="charts-section" class="section" style="display: none;">
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <h3>Monthly Sales Trend</h3>
+                    <div id="salesTrendChart" class="chart-container"></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Category Distribution</h3>
+                    <div id="categoryChart" class="chart-container"></div>
+                </div>
+                <div class="chart-card">
+                    <h3>State-wise Performance</h3>
+                    <div id="stateChart" class="chart-container"></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Monthly Forecast 2026</h3>
+                    <div id="forecastChart" class="chart-container"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Risk Analysis -->
+        <section id="risk-section" class="section" style="display: none;">
+            <div class="risk-container">
+                <h2>⚠️ Risk Analysis & Trend Detection</h2>
+                <div class="risk-grid">
+                    <div class="risk-list" id="risksList">
+                        <h3>Risks</h3>
+                        <ul id="risks"></ul>
+                    </div>
+                    <div class="trend-list" id="trendsList">
+                        <h3>Opportunities</h3>
+                        <ul id="trends"></ul>
+                    </div>
+                    <div class="recommendations" id="recommendations">
+                        <h3>📋 Actionable Recommendations</h3>
+                        <ul id="recommendationsList"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Export Section -->
+        <section class="section" style="display: none;" id="exportSection">
+            <div class="export-container">
+                <button id="exportBtn" class="btn-secondary">📥 Export Forecast Data</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Sales Analytics Dashboard | Powered by FastAPI & Prophet</p>
+    </footer>
+
+    <script>
+        // Check if we're running from file:// protocol
+        if (window.location.protocol === 'file:') {
+            document.getElementById('notice').style.display = 'block';
+        }
+        
+        // Check if Plotly loaded
+        if (typeof Plotly === 'undefined') {
+            document.getElementById('charts-section').innerHTML = 
+                '<div style="background: #fed7d7; padding: 2rem; border-radius: 8px; text-align: center;">' +
+                '<h3 style="color: #9b2c2c;">⚠️ Plotly library failed to load</h3>' +
+                '<p>Please check your internet connection or try refreshing the page.</p>' +
+                '</div>';
+        } else {
+            console.log('✅ Plotly loaded successfully');
+        }
+    </script>
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pandas
+numpy
+scikit-learn
+statsmodels
+prophet
+xgboost
+plotly
+matplotlib
+seaborn
+python-multipart
+pydantic
